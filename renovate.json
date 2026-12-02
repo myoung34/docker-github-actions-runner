@@ -46,9 +46,14 @@
       "automerge": true
     },
     {
-      "description": "aws-cli and codeql-action release several times a week; batch them into one PR each week",
-      "matchPackageNames": ["aws/aws-cli", "github/codeql-action"],
+      "description": "codeql-action releases several times a week; batch it into one PR each week",
+      "matchPackageNames": ["github/codeql-action"],
       "schedule": ["* 0-3 * * 1"]
+    },
+    {
+      "description": "aws-cli ships a minor most weeks; bump it once a month",
+      "matchPackageNames": ["aws/aws-cli"],
+      "schedule": ["* 0-3 1 * *"]
     },
     {
       "description": "One PR for the docker/* actions, which usually release together",
