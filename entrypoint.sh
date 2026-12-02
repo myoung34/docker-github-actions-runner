@@ -168,7 +168,7 @@ configure_runner() {
   fi
 
   # shellcheck disable=SC2153
-  if [ -n "${EPHEMERAL}" ]; then
+  if [[ -n "${EPHEMERAL}" && "${EPHEMERAL}" != "false" ]]; then
     echo "Ephemeral option is enabled"
     ARGS+=("--ephemeral")
   fi
