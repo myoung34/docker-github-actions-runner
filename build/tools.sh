@@ -61,7 +61,12 @@ function install_docker() {
 }
 
 function install_container-tools() {
-  ( apt-get install -y --no-install-recommends podman buildah skopeo || : )
+  if apt-get install -y --no-install-recommends podman buildah skopeo; then
+    return 0
+  fi
+
+  apt-get -o Acquire::http::No-Cache=true update --error-on=any
+  apt-get -o Acquire::http::No-Cache=true install -y --no-install-recommends podman buildah skopeo
 }
 
 function install_github-cli() {
