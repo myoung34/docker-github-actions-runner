@@ -25,7 +25,7 @@ command:
     timeout: 2000
 
   bundled node runtimes work:
-    exec: "/actions-runner/externals/node20/bin/node -e '' && /actions-runner/externals/node24/bin/node -e ''"
+    exec: "/actions-runner/externals/node24/bin/node -e ''"
     exit-status: 0
     stderr: ""
     timeout: 5000
