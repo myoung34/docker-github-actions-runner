@@ -64,8 +64,8 @@ jobs:
             docker buildx build \
               --file Dockerfile \
               --platform linux/amd64,linux/arm64 \
-              --tag ${{ env.ORG }}/github-runner:${{ env.TAG }} \
-              --tag ghcr.io/${{ github.repository }}:${{ env.TAG }} \
+              --tag "${ORG}/github-runner:${TAG}" \
+              --tag "ghcr.io/${GITHUB_REPOSITORY}:${TAG}" \
               --push \
               --pull \
               --cache-from type=gha \
@@ -114,8 +114,8 @@ jobs:
             docker buildx build \
               --file Dockerfile.ubuntu-${{ matrix.release }} \
               --platform linux/amd64,linux/arm64 \
-              --tag ${{ env.ORG }}/github-runner:${{ env.TAG }}-ubuntu-${{ matrix.release }} \
-              --tag ghcr.io/${{ github.repository }}:${{ env.TAG }}-ubuntu-${{ matrix.release }} \
+              --tag "${ORG}/github-runner:${TAG}-ubuntu-${{ matrix.release }}" \
+              --tag "ghcr.io/${GITHUB_REPOSITORY}:${TAG}-ubuntu-${{ matrix.release }}" \
               --push \
               --pull \
               --cache-from type=gha \
@@ -163,8 +163,8 @@ jobs:
             docker buildx build \
               --file Dockerfile.debian-${{ matrix.release }} \
               --platform linux/amd64,linux/arm64 \
-              --tag ${{ env.ORG }}/github-runner:${{ env.TAG }}-debian-${{ matrix.release }} \
-              --tag ghcr.io/${{ github.repository }}:${{ env.TAG }}-debian-${{ matrix.release }} \
+              --tag "${ORG}/github-runner:${TAG}-debian-${{ matrix.release }}" \
+              --tag "ghcr.io/${GITHUB_REPOSITORY}:${TAG}-debian-${{ matrix.release }}" \
               --push \
               --pull \
               --cache-from type=gha \
