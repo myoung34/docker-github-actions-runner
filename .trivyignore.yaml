@@ -33,6 +33,13 @@ vulnerabilities:
     paths: ["usr/local/bin/git-lfs"]
     purls: ["pkg:golang/golang.org/x/net@v0.57.0"]
     statement: HTTP/2 SETTINGS CPU exhaustion; client-side DoS only, no fixed git-lfs release yet
+  # zstd is compiled in (tq/basic_download.go decodes Content-Encoding: zstd),
+  # so a hostile LFS server can panic one git-lfs step. Client-side DoS only.
+  # Fixed in git-lfs main (compress v1.20.5); the purl pin stops matching once it ships.
+  - id: CVE-2026-116591
+    paths: ["usr/local/bin/git-lfs"]
+    purls: ["pkg:golang/github.com/klauspost/compress@v1.19.1"]
+    statement: zstd crafted-input panic; client-side DoS only, no fixed git-lfs release yet
   # docker-compose binary links no golang.org/x/net/html (go tool nm).
   - id: CVE-2026-78661
     paths: ["usr/libexec/docker/cli-plugins/docker-compose"]
