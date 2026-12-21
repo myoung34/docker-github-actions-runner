@@ -46,7 +46,7 @@ jobs:
       - name: Combine Dockerfile
         run: |
           cp Dockerfile.base Dockerfile.final.ubuntu-${{ matrix.release }};
-          sed -i.bak 's/FROM.*/FROM ubuntu:${{ matrix.release }}/' Dockerfile.final.ubuntu-${{ matrix.release }}
+          sed -i.bak 's/^FROM ubuntu:.*/FROM ubuntu:${{ matrix.release }}/' Dockerfile.final.ubuntu-${{ matrix.release }}
 
           # Combine the dockerfiles
           cp Dockerfile Dockerfile.ubuntu-${{ matrix.release }}
@@ -192,7 +192,7 @@ jobs:
       - name: Combine Dockerfile
         run: |
           cp Dockerfile.base Dockerfile.final.debian-${{ matrix.release }}
-          sed -i.bak 's/FROM.*/FROM debian:${{ matrix.release }}/' Dockerfile.final.debian-${{ matrix.release }}
+          sed -i.bak 's/^FROM ubuntu:.*/FROM debian:${{ matrix.release }}/' Dockerfile.final.debian-${{ matrix.release }}
 
           # Combine the dockerfiles
           cp Dockerfile Dockerfile.debian-${{ matrix.release }}

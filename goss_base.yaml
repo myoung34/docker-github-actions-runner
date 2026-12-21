@@ -1,3 +1,13 @@
+command:
+  git lfs version:
+    exit-status: 0
+    stdout: ['/^git-lfs\/[0-9]/']
+  docker buildx version:
+    exit-status: 0
+    stdout: ['/^github\.com\/docker\/buildx v[0-9]/']
+  docker compose version:
+    exit-status: 0
+    stdout: ["/Docker Compose version v/"]
 package:
     curl:
         installed: true
