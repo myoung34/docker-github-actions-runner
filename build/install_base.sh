@@ -55,6 +55,7 @@ apt-get upgrade -y
 groupadd -g "$(docker_group_id)" docker || :
 install_tools_apt
 install_tools
+upgrade_base_pebble
 
 setup_sudoers
 groupadd -g "$(group_id)" runner

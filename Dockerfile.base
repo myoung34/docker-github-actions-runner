@@ -1,3 +1,10 @@
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS patched-tools
+RUN apt-get update && apt-get install -y --no-install-recommends gettext && rm -rf /var/lib/apt/lists/*
+COPY build/patched-tools.sh /build/patched-tools.sh
+ARG TARGETARCH
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    bash /build/patched-tools.sh
+
 FROM ubuntu:resolute
 LABEL maintainer="myoung34@my.apsu.edu"
 
@@ -8,4 +15,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV DEBIAN_FRONTEND=noninteractive
 
 COPY --chmod=700 build/ /tmp/build/
-RUN /tmp/build/install_base.sh
+RUN --mount=type=bind,from=patched-tools,source=/out,target=/opt/patched-tools \
+    /tmp/build/install_base.sh
+COPY --from=patched-tools /src/git-lfs/git-lfs/LICENSE.md /usr/share/doc/git-lfs/copyright
+COPY --from=patched-tools /src/docker/buildx/LICENSE /usr/share/doc/docker-buildx-plugin/copyright
+COPY --from=patched-tools /src/docker/compose/LICENSE /src/docker/compose/NOTICE /usr/share/doc/docker-compose-plugin/

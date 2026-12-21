@@ -6,8 +6,6 @@ set -euo pipefail
 AWS_CLI_VERSION="2.43.3"
 # renovate: datasource=github-releases depName=cli/cli
 GH_CLI_VERSION="2.108.0"
-# renovate: datasource=github-releases depName=git-lfs/git-lfs
-GIT_LFS_VERSION="3.8.1"
 # renovate: datasource=github-releases depName=PowerShell/PowerShell
 PWSH_VERSION="7.7.1"
 # renovate: datasource=github-releases depName=mikefarah/yq
@@ -16,6 +14,24 @@ YQ_VERSION="4.55.1"
 function install_git() {
   ( apt-get install -y --no-install-recommends git \
    || apt-get install -t stable -y --no-install-recommends git )
+}
+
+# Ubuntu ships Pebble directly in the base layer, outside of apt.
+function upgrade_base_pebble() {
+  [[ -x /usr/bin/pebble ]] || return 0
+  local current arch checksum archive
+  current=$(/usr/bin/pebble version --client)
+  dpkg --compare-versions "${current#v}" lt 1.33.5 || return 0
+  arch=$(dpkg --print-architecture)
+  case "$arch" in
+    amd64) checksum=8cfb6d9cb44f63f30af5bbe662e0d5362f1c7911085e2e351c868fac11ca96f3 ;;
+    arm64) checksum=2154f42de8dc8932ec483f53d9cdfb1365dff94d0be0447b419e6a275cb7a5b6 ;;
+    *) echo "No verified Pebble release for $arch" >&2; return 1 ;;
+  esac
+  archive=/tmp/pebble.tar.gz
+  curl -fsSL "https://github.com/canonical/pebble/releases/download/v1.33.5/pebble_v1.33.5_linux_${arch}.tar.gz" -o "$archive"
+  echo "$checksum  $archive" | sha256sum -c -
+  tar -xzf "$archive" -C /usr/bin pebble
 }
 
 function install_liblttng-ust() {
@@ -38,13 +54,8 @@ function install_aws-cli() {
 }
 
 function install_git-lfs() {
-  local DPKG_ARCH
-  DPKG_ARCH="$(dpkg --print-architecture)"
-
-  curl -fsSL "https://github.com/git-lfs/git-lfs/releases/download/v${GIT_LFS_VERSION}/git-lfs-linux-${DPKG_ARCH}-v${GIT_LFS_VERSION}.tar.gz" -o /tmp/lfs.tar.gz
-  tar -xzf /tmp/lfs.tar.gz -C /tmp
-  "/tmp/git-lfs-${GIT_LFS_VERSION}/install.sh"
-  rm -rf /tmp/lfs.tar.gz "/tmp/git-lfs-${GIT_LFS_VERSION}"
+  install /opt/patched-tools/git-lfs /usr/local/bin/git-lfs
+  git lfs install
 }
 
 function install_docker-cli() {
@@ -52,7 +63,9 @@ function install_docker-cli() {
 }
 
 function install_docker() {
-  apt-get install -y docker-ce docker-ce-cli docker-buildx-plugin containerd.io docker-compose-plugin --no-install-recommends --allow-unauthenticated
+  apt-get install -y docker-ce docker-ce-cli containerd.io --no-install-recommends --allow-unauthenticated
+  install -D /opt/patched-tools/docker-buildx /usr/libexec/docker/cli-plugins/docker-buildx
+  install -D /opt/patched-tools/docker-compose /usr/libexec/docker/cli-plugins/docker-compose
 
   echo -e '#!/bin/sh\ndocker compose --compatibility "$@"' > /usr/local/bin/docker-compose
   chmod +x /usr/local/bin/docker-compose
